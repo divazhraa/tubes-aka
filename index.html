@@ -1,60 +1,406 @@
-<!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Urutan Penendang Penalti</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://pyscript.net/releases/2024.11.1/core.css">
-<script type="module" src="https://pyscript.net/releases/2024.11.1/core.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<style>
-body{font-family:Fredoka,system-ui,sans-serif;margin:0;padding:20px;color:#6d152d;min-height:100vh;
- background:linear-gradient(135deg,#6d152d,#c04468 35%,#f3a2a9 65%,#eb7b91 82%,#6d152d) fixed}
-main{max-width:860px;margin:auto}
-header{text-align:center;color:#fff;text-shadow:0 2px 8px #6d152d}
-h1{font-size:2.4rem;margin:12px 0 0}
-section{background:#fff5f5;border-radius:24px;padding:22px;margin:20px 0;box-shadow:0 12px 30px #6d152d66}
-h2{margin-top:0;color:#c04468}
-select,input,button{font:inherit;padding:10px 14px;border-radius:12px;border:2px solid #eb7b91;margin:4px 0;max-width:100%}
-button{border:0;color:#fff;background:linear-gradient(90deg,#c04468,#6d152d);cursor:pointer}
-button:disabled{opacity:.5;cursor:wait}
-#ukuran{width:100%;box-sizing:border-box}
-.kartu{display:flex;flex-wrap:wrap;gap:12px}
-.kartu div{flex:1;min-width:220px;background:linear-gradient(135deg,#c04468,#6d152d);color:#fff;border-radius:18px;padding:14px;overflow-wrap:anywhere}
-.kartu b{display:block;font-size:2rem}
-#urutan span{display:inline-block;background:#f3a2a966;border-radius:30px;padding:8px 14px;margin:4px}
-table{width:100%;border-collapse:collapse;margin:12px 0}
-th{background:#f3a2a9}td,th{padding:8px;text-align:right;border-bottom:1px solid #f3a2a9}
-#hiasan{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-#hiasan span{position:absolute;color:#fff;text-shadow:0 0 8px #fff,0 0 16px #f2c879;animation:kelip 1.8s ease-in-out infinite}
-main{position:relative;z-index:1}
-@keyframes kelip{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
-.ikon{font-size:2.6rem}.ikon span{display:inline-block;margin:0 10px;animation:pantul 1.6s ease-in-out infinite}
-.ikon span:nth-child(2){animation-delay:.3s}.ikon span:nth-child(3){animation-delay:.6s}
-@keyframes pantul{50%{transform:translateY(-12px) rotate(12deg)}}
-@media (prefers-reduced-motion:reduce){#hiasan span,.ikon span{animation:none}}
-</style></head><body><div id="hiasan" aria-hidden="true"></div><main>
-<header><div class="ikon" aria-hidden="true"><span>🥅</span><span>⚽</span><span>🏆</span></div><h1>⚽ Urutan Penendang Adu Penalti</h1><p>Algoritma iteratif vs rekursif, ditulis dengan Python</p></header>
-<p id="status">Memuat Python, tunggu sebentar...</p>
-<section><h2>Simulasi</h2>
-<label>Klub <select id="klub"></select></label>
-<label>Penendang (k) <input id="k" type="number" min="1" value="5"></label>
-<button id="hitung" disabled>Hitung urutan</button>
-<div class="kartu"><div>Iteratif<b id="hi">-</b></div><div>Rekursif<b id="hr">-</b></div></div>
-<p id="urutan"></p></section>
-<section><h2>Uji running time (k = n)</h2>
-<input id="ukuran" aria-label="Ukuran masukan n" value="1,10,20,50,100,200,500,1000,2000,5000,10000">
-<button id="uji" disabled>Jalankan pengujian</button>
-<table><thead><tr><th>n</th><th>Iteratif (ms)</th><th>Rekursif (ms)</th></tr></thead><tbody id="tabel"></tbody></table>
-<canvas id="grafik"></canvas>
-<button id="unduh" disabled>Unduh grafik</button></section>
-</main>
-<script>
-for (let i = 0; i < 70; i++) {
-  const b = document.createElement("span");
-  b.textContent = ["✦", "★", "✧"][i % 3];
-  b.style.cssText = `left:${Math.random()*98}%;top:${Math.random()*98}%;font-size:${10+Math.random()*18}px;animation-delay:${Math.random()*2}s`;
-  document.getElementById("hiasan").appendChild(b);
-}
-</script>
-<script src="data.js"></script><script>window.KLUB = KLUB;</script>
-<script type="py" src="main.py"></script>
-</body></html>
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Urutan Penendang Penalti</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet" />
+    <style>
+      body {
+        font-family: Fredoka, system-ui, sans-serif;
+        margin: 0;
+        padding: 20px;
+        color: #6d152d;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #6d152d, #c04468 35%, #f3a2a9 65%, #eb7b91 82%, #6d152d) fixed;
+      }
+      main {
+        max-width: 860px;
+        margin: auto;
+        position: relative;
+        z-index: 1;
+      }
+      header {
+        text-align: center;
+        color: #fff;
+        text-shadow: 0 2px 8px #6d152d;
+      }
+      h1 {
+        font-size: 2.4rem;
+        margin: 12px 0 0;
+      }
+      section {
+        background: #fff5f5;
+        border-radius: 24px;
+        padding: 22px;
+        margin: 20px 0;
+        box-shadow: 0 12px 30px #6d152d66;
+      }
+      h2 {
+        margin-top: 0;
+        color: #c04468;
+      }
+      select,
+      input,
+      button {
+        font: inherit;
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 2px solid #eb7b91;
+        margin: 4px 0;
+        max-width: 100%;
+      }
+      button {
+        border: 0;
+        color: #fff;
+        background: linear-gradient(90deg, #c04468, #6d152d);
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: wait;
+      }
+      #pemain {
+        display: flex;
+        flex-wrap: wrap;
+        margin: 8px 0;
+      }
+      #pemain label {
+        background: #f3a2a966;
+        border-radius: 30px;
+        padding: 8px 14px;
+        margin: 4px;
+        cursor: pointer;
+      }
+      input[type='checkbox'] {
+        accent-color: #c04468;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 12px 0;
+      }
+      th {
+        background: #f3a2a9;
+      }
+      td,
+      th {
+        padding: 8px;
+        text-align: right;
+        border-bottom: 1px solid #f3a2a9;
+        overflow-wrap: anywhere;
+      }
+      .gulir {
+        overflow-x: auto;
+      }
+      svg {
+        width: 100%;
+        height: auto;
+        display: block;
+        margin: 12px 0;
+      }
+      svg text {
+        fill: #6d152d;
+      }
+      .kartu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .kartu div {
+        flex: 1;
+        min-width: 220px;
+        background: linear-gradient(135deg, #c04468, #6d152d);
+        color: #fff;
+        border-radius: 18px;
+        padding: 14px;
+      }
+      pre {
+        white-space: pre-wrap;
+      }
+      #hiasan {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      #hiasan span {
+        position: absolute;
+        color: #fff;
+        text-shadow:
+          0 0 8px #fff,
+          0 0 16px #f2c879;
+        animation: kelip 1.8s ease-in-out infinite;
+      }
+      @keyframes kelip {
+        0%,
+        100% {
+          opacity: 0.15;
+          transform: scale(0.6);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.2);
+        }
+      }
+      .ikon {
+        font-size: 2.6rem;
+      }
+      .ikon span {
+        display: inline-block;
+        margin: 0 10px;
+        animation: pantul 1.6s ease-in-out infinite;
+      }
+      .ikon span:nth-child(2) {
+        animation-delay: 0.3s;
+      }
+      .ikon span:nth-child(3) {
+        animation-delay: 0.6s;
+      }
+      @keyframes pantul {
+        50% {
+          transform: translateY(-12px) rotate(12deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #hiasan span,
+        .ikon span {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="hiasan" aria-hidden="true"></div>
+    <main>
+      <header>
+        <div class="ikon" aria-hidden="true"><span>🥅</span><span>⚽</span><span>🏆</span></div>
+        <h1>⚽ Urutan Penendang Adu Penalti</h1>
+        <p>Faktorial iteratif vs rekursif, data FIFA 17</p>
+      </header>
+
+      <section>
+        <h2>1. Pilih pemain (maksimal 11)</h2>
+        <label
+          >Klub
+          <select id="klub"></select
+        ></label>
+        <p>5 pemain dengan rating penalti tertinggi dipilih otomatis.</p>
+        <div id="pemain"></div>
+        <button id="hitung">Hitung urutan</button>
+        <div id="hasil" class="gulir"></div>
+      </section>
+
+      <section>
+        <h2>2. Uji running time dan perbandingan</h2>
+        <label>n (1 sampai 10000) <input id="n" type="number" value="1000" min="1" max="10000" /></label>
+        <button id="uji">Uji</button> <span id="status" role="status"></span>
+        <div id="ringkas" class="gulir"></div>
+        <div id="g_eksak"></div>
+        <div id="g_mod"></div>
+        <div id="tabel" class="gulir"></div>
+      </section>
+
+      <section>
+        <h2>3. Algoritma dan kompleksitas</h2>
+        <div class="kartu">
+          <div>
+            <b>Iteratif</b>
+            <pre>
+hasil = 1
+for i = 2 to n:
+  hasil = hasil * i</pre
+            >
+            Waktu O(n), memori tambahan O(1) di luar hasil.
+          </div>
+          <div>
+            <b>Rekursif</b>
+            <pre>
+faktorial(n):
+  if n &lt;= 1: return 1
+  return n * faktorial(n-1)</pre
+            >
+            Waktu O(n), memori tambahan O(n).
+          </div>
+        </div>
+        <p>O(n) menganggap biaya satu perkalian tetap (grafik modulo). Pada perhitungan eksak, angka makin besar sehingga waktu tumbuh lebih cepat dari linear.</p>
+      </section>
+    </main>
+
+    <script src="data.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const MOD = 1000000007n;
+
+      // Bintang berkelip
+      for (let i = 0; i < 70; i++) {
+        const b = document.createElement('span');
+        b.textContent = ['✦', '★', '✧'][i % 3];
+        b.style.cssText = `left:${Math.random() * 98}%;top:${Math.random() * 98}%;font-size:${10 + Math.random() * 18}px;animation-delay:${Math.random() * 2}s`;
+        $('hiasan').appendChild(b);
+      }
+
+      // Algoritma
+      function iteratif(n) {
+        let h = 1n;
+        for (let i = 2n; i <= BigInt(n); i++) h *= i;
+        return h;
+      }
+      function rekursif(n) {
+        return n <= 1 ? 1n : BigInt(n) * rekursif(n - 1);
+      }
+      function itMod(n) {
+        let h = 1n;
+        for (let i = 2n; i <= BigInt(n); i++) h = (h * i) % MOD;
+        return h;
+      }
+      function rekMod(n) {
+        return n <= 1 ? 1n : (BigInt(n) * rekMod(n - 1)) % MOD;
+      }
+
+      // Median 5 sampel (ms per pemanggilan); null jika rekursi terlalu dalam
+      function waktu(f, n) {
+        try {
+          const a = [];
+          for (let u = 0; u < 5; u++) {
+            let k = 0;
+            const t = performance.now();
+            do {
+              f(n);
+              k++;
+            } while (performance.now() - t < 20);
+            a.push((performance.now() - t) / k);
+          }
+          return a.sort((x, y) => x - y)[2];
+        } catch (e) {
+          if (e instanceof RangeError) return null;
+          throw e;
+        }
+      }
+      const fmt = (v) => (v === null ? 'gagal' : v.toFixed(5));
+      const ringkasAngka = (h) => {
+        const s = h.toString();
+        return s.length > 30 ? s.slice(0, 12) + '... (' + s.length + ' digit)' : h.toLocaleString('id-ID');
+      };
+
+      function baris(nama, a, b) {
+        let ket = '-';
+        if (a !== null && b !== null) {
+          const cepat = a <= b ? 'Iteratif' : 'Rekursif';
+          ket = `${cepat} lebih cepat ${(Math.max(a, b) / Math.min(a, b)).toFixed(2)}x`;
+        }
+        return `<tr><th>${nama}</th><td>${fmt(a)}</td><td>${fmt(b)}</td><td>${ket}</td></tr>`;
+      }
+
+      // Grafik garis
+      function svg(judul, xs, a, b) {
+        const W = 700,
+          H = 380,
+          L = 70,
+          R = 20,
+          T = 40,
+          B = 50;
+        const xm = Math.max(...xs),
+          ym = Math.max(...a.concat(b).filter((v) => v !== null)) * 1.08 || 1;
+        const X = (v) => L + (v / xm) * (W - L - R),
+          Y = (v) => H - B - (v / ym) * (H - T - B);
+        let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${judul}" font-size="12">
+    <text x="${W / 2}" y="20" text-anchor="middle" font-size="15" font-weight="600">${judul}</text>`;
+        for (let i = 0; i <= 5; i++) {
+          const y = (ym * i) / 5,
+            x = (xm * i) / 5;
+          s += `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" stroke="#f3a2a9"/>
+      <line y1="${T}" y2="${H - B}" x1="${X(x)}" x2="${X(x)}" stroke="#f3a2a9"/>
+      <text x="${L - 6}" y="${Y(y) + 4}" text-anchor="end">${y.toPrecision(2)}</text>
+      <text x="${X(x)}" y="${H - B + 16}" text-anchor="middle">${Math.round(x)}</text>`;
+        }
+        s += `<text x="${W / 2}" y="${H - 10}" text-anchor="middle">Ukuran masukan (n)</text>
+    <text transform="translate(14 ${H / 2}) rotate(-90)" text-anchor="middle">Waktu (ms)</text>`;
+        [
+          [a, '#c04468', 'Iteratif', ''],
+          [b, '#6d152d', 'Rekursif', '7 5'],
+        ].forEach(([d, warna, nama, putus], j) => {
+          const titik = xs.map((x, i) => (d[i] === null ? null : [X(x), Y(d[i])])).filter(Boolean);
+          s +=
+            `<polyline fill="none" stroke="${warna}" stroke-width="3" stroke-dasharray="${putus}" points="${titik.join(' ')}"/>` +
+            titik.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="${warna}"/>`).join('') +
+            `<line x1="${L + 12}" x2="${L + 44}" y1="${T + 16 + j * 18}" y2="${T + 16 + j * 18}" stroke="${warna}" stroke-width="3" stroke-dasharray="${putus}"/>
+      <text x="${L + 50}" y="${T + 20 + j * 18}">${nama}</text>`;
+        });
+        return s + '</svg>';
+      }
+
+      // Uji running time
+      const jeda = () => new Promise((r) => setTimeout(r, 20));
+      async function uji() {
+        const N = Number($('n').value);
+        if (!Number.isInteger(N) || N < 1 || N > 10000) {
+          $('status').textContent = 'Isi bilangan bulat 1 sampai 10000.';
+          return;
+        }
+        const xs = [...new Set([1, ...Array.from({ length: 10 }, (_, i) => Math.max(1, Math.round((N * (i + 1)) / 10)))])];
+        $('uji').disabled = true;
+        for (const id of ['ringkas', 'g_eksak', 'g_mod', 'tabel']) $(id).innerHTML = '';
+        const fungsi = [iteratif, rekursif, itMod, rekMod],
+          r = [[], [], [], []];
+        $('status').textContent = 'Pemanasan...';
+        await jeda();
+        fungsi.forEach((f) => waktu(f, Math.min(N, 2000)));
+        for (const n of xs) {
+          $('status').textContent = `Mengukur n = ${n}...`;
+          await jeda();
+          fungsi.forEach((f, i) => r[i].push(waktu(f, n)));
+        }
+        const z = xs.length - 1;
+        $('ringkas').innerHTML = `<h3>Hasil untuk n = ${N}</h3><p>${N}! = ${ringkasAngka(iteratif(N))}</p>
+    <table><tr><th>Perhitungan</th><th>Iteratif (ms)</th><th>Rekursif (ms)</th><th>Perbandingan</th></tr>
+    ${baris('Eksak', r[0][z], r[1][z])}${baris('Modulo', r[2][z], r[3][z])}</table>`;
+        $('g_eksak').innerHTML = svg('Faktorial eksak (BigInt)', xs, r[0], r[1]);
+        $('g_mod').innerHTML = svg('Faktorial modulo (biaya perkalian tetap)', xs, r[2], r[3]);
+        $('tabel').innerHTML =
+          '<h3>Rincian semua ukuran</h3><table><tr><th>n</th><th>Iteratif eksak</th><th>Rekursif eksak</th><th>Iteratif modulo</th><th>Rekursif modulo</th></tr>' +
+          xs.map((n, i) => `<tr><th>${n}</th>${r.map((c) => `<td>${fmt(c[i])}</td>`).join('')}</tr>`).join('') +
+          '</table><p>Satuan ms. "gagal" berarti batas kedalaman rekursi browser terlampaui.</p>';
+        $('status').textContent = 'Selesai.';
+        $('uji').disabled = false;
+      }
+
+      // Pilih pemain
+      function muat() {
+        const kotak = $('pemain');
+        kotak.textContent = '';
+        $('hasil').textContent = '';
+        KLUB[$('klub').value].forEach(([nama, nilai], i) => {
+          const l = document.createElement('label');
+          const c = document.createElement('input');
+          c.type = 'checkbox';
+          c.checked = i < 5;
+          c.onchange = () => {
+            if (kotak.querySelectorAll(':checked').length > 11) c.checked = false;
+          };
+          l.append(c, ` ${nama} (${nilai})`);
+          kotak.append(l);
+        });
+      }
+      function hitung() {
+        const n = $('pemain').querySelectorAll(':checked').length;
+        if (!n) {
+          $('hasil').textContent = 'Pilih minimal 1 pemain.';
+          return;
+        }
+        $('hasil').innerHTML = `<table><tr><th>Metode</th><th>${n}! urutan</th></tr>
+    <tr><th>Iteratif</th><td>${ringkasAngka(iteratif(n))}</td></tr>
+    <tr><th>Rekursif</th><td>${ringkasAngka(rekursif(n))}</td></tr></table>`;
+      }
+
+      for (const nama of Object.keys(KLUB).sort()) $('klub').add(new Option(nama, nama));
+      $('klub').value = 'FC Barcelona';
+      $('klub').onchange = muat;
+      $('hitung').onclick = hitung;
+      $('uji').onclick = uji;
+      muat();
+      hitung();
+      uji();
+    </script>
+  </body>
+</html>
