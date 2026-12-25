@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Urutan Penendang Penalti</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://pyscript.net/releases/2024.11.1/core.css">
+<script type="module" src="https://pyscript.net/releases/2024.11.1/core.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+body{font-family:Fredoka,system-ui,sans-serif;margin:0;padding:20px;color:#6d152d;min-height:100vh;
+ background:linear-gradient(135deg,#6d152d,#c04468 35%,#f3a2a9 65%,#eb7b91 82%,#6d152d) fixed}
+main{max-width:860px;margin:auto}
+header{text-align:center;color:#fff;text-shadow:0 2px 8px #6d152d}
+h1{font-size:2.4rem;margin:12px 0 0}
+section{background:#fff5f5;border-radius:24px;padding:22px;margin:20px 0;box-shadow:0 12px 30px #6d152d66}
+h2{margin-top:0;color:#c04468}
+select,input,button{font:inherit;padding:10px 14px;border-radius:12px;border:2px solid #eb7b91;margin:4px 0;max-width:100%}
+button{border:0;color:#fff;background:linear-gradient(90deg,#c04468,#6d152d);cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+#ukuran{width:100%;box-sizing:border-box}
+.kartu{display:flex;flex-wrap:wrap;gap:12px}
+.kartu div{flex:1;min-width:220px;background:linear-gradient(135deg,#c04468,#6d152d);color:#fff;border-radius:18px;padding:14px;overflow-wrap:anywhere}
+.kartu b{display:block;font-size:2rem}
+#urutan span{display:inline-block;background:#f3a2a966;border-radius:30px;padding:8px 14px;margin:4px}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th{background:#f3a2a9}td,th{padding:8px;text-align:right;border-bottom:1px solid #f3a2a9}
+#hiasan{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#hiasan span{position:absolute;color:#fff;text-shadow:0 0 8px #fff,0 0 16px #f2c879;animation:kelip 1.8s ease-in-out infinite}
+main{position:relative;z-index:1}
+@keyframes kelip{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
+.ikon{font-size:2.6rem}.ikon span{display:inline-block;margin:0 10px;animation:pantul 1.6s ease-in-out infinite}
+.ikon span:nth-child(2){animation-delay:.3s}.ikon span:nth-child(3){animation-delay:.6s}
+@keyframes pantul{50%{transform:translateY(-12px) rotate(12deg)}}
+@media (prefers-reduced-motion:reduce){#hiasan span,.ikon span{animation:none}}
+</style></head><body><div id="hiasan" aria-hidden="true"></div><main>
+<header><div class="ikon" aria-hidden="true"><span>🥅</span><span>⚽</span><span>🏆</span></div><h1>⚽ Urutan Penendang Adu Penalti</h1><p>Algoritma iteratif vs rekursif, ditulis dengan Python</p></header>
+<p id="status">Memuat Python, tunggu sebentar...</p>
+<section><h2>Simulasi</h2>
+<label>Klub <select id="klub"></select></label>
+<label>Penendang (k) <input id="k" type="number" min="1" value="5"></label>
+<button id="hitung" disabled>Hitung urutan</button>
+<div class="kartu"><div>Iteratif<b id="hi">-</b></div><div>Rekursif<b id="hr">-</b></div></div>
+<p id="urutan"></p></section>
+<section><h2>Uji running time (k = n)</h2>
+<input id="ukuran" aria-label="Ukuran masukan n" value="1,10,20,50,100,200,500,1000,2000,5000,10000">
+<button id="uji" disabled>Jalankan pengujian</button>
+<table><thead><tr><th>n</th><th>Iteratif (ms)</th><th>Rekursif (ms)</th></tr></thead><tbody id="tabel"></tbody></table>
+<canvas id="grafik"></canvas>
+<button id="unduh" disabled>Unduh grafik</button></section>
+</main>
+<script>
+for (let i = 0; i < 70; i++) {
+  const b = document.createElement("span");
+  b.textContent = ["✦", "★", "✧"][i % 3];
+  b.style.cssText = `left:${Math.random()*98}%;top:${Math.random()*98}%;font-size:${10+Math.random()*18}px;animation-delay:${Math.random()*2}s`;
+  document.getElementById("hiasan").appendChild(b);
+}
+</script>
+<script src="data.js"></script><script>window.KLUB = KLUB;</script>
+<script type="py" src="main.py"></script>
+</body></html>
